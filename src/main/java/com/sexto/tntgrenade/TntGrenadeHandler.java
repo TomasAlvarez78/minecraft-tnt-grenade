@@ -1,5 +1,7 @@
 package com.sexto.tntgrenade;
 
+import com.sexto.tntgrenade.config.TntGrenadeConfig;
+import com.sexto.tntgrenade.config.TntGrenadeConfigManager;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.sounds.SoundEvents;
@@ -11,14 +13,16 @@ import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Handles throwing vanilla TNT as a grenade:
+ * Handles throwing vanilla TNT as a grenade via:
  * <ul>
- *   <li>Right-clicking TNT when not targeting a placeable block (open air / placement failed).</li>
- *   <li>Sneak + right-clicking TNT even while looking at a block.</li>
+ *   <li>Right-clicking TNT when not targeting a placeable block (if {@code enableAirThrow} is on).</li>
+ *   <li>Sneak + right-clicking TNT on blocks (if {@code enableSneakThrow} is on).</li>
+ *   <li>Pressing the dedicated throw keybind 'R' (if {@code enableKeybindThrow} is on).</li>
  * </ul>
  * Normal non-sneaking placement on solid blocks and interactions with chests/doors remain untouched.
  */
@@ -27,19 +31,48 @@ public final class TntGrenadeHandler {
 	}
 
 	public static void register() {
-		// Option A: Right-click when not placeable (air / out of reach / failed placement)
-		UseItemCallback.EVENT.register(TntGrenadeHandler::tryThrowTnt);
-
-		// Option B: Sneak + right-click while looking at a block throws instead of placing
-		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
-			if (!player.isShiftKeyDown()) {
+		// Air / non-placeable right-click throw
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (!TntGrenadeConfigManager.get().enableAirThrow) {
 				return InteractionResult.PASS;
 			}
-			return tryThrowTnt(player, level, hand);
+			return tryThrowTnt(player, level, hand, "air-right-click");
+		});
+
+		// Sneak + right-click on a block throws instead of placing
+		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+			if (!TntGrenadeConfigManager.get().enableSneakThrow || !player.isShiftKeyDown()) {
+				return InteractionResult.PASS;
+			}
+			return tryThrowTnt(player, level, hand, "sneak-right-click");
 		});
 	}
 
+	/**
+	 * Attempts to throw TNT from whichever hand holds it (main hand first, then offhand)
+	 * in response to the dedicated throw keybind ('R').
+	 */
+	public static InteractionResult tryThrowFromKeybind(Player player, Level level) {
+		if (!TntGrenadeConfigManager.get().enableKeybindThrow) {
+			return InteractionResult.PASS;
+		}
+		for (InteractionHand hand : InteractionHand.values()) {
+			if (player.getItemInHand(hand).is(Items.TNT)) {
+				InteractionResult result = tryThrowTnt(player, level, hand, "keybind");
+				if (result == InteractionResult.SUCCESS) {
+					player.swing(hand, SwingAnimation.DEFAULT, true);
+				}
+				return result;
+			}
+		}
+		return InteractionResult.PASS;
+	}
+
 	public static InteractionResult tryThrowTnt(Player player, Level level, InteractionHand hand) {
+		return tryThrowTnt(player, level, hand, "direct");
+	}
+
+	private static InteractionResult tryThrowTnt(Player player, Level level, InteractionHand hand, String trigger) {
 		if (player.isSpectator()) {
 			return InteractionResult.PASS;
 		}
@@ -53,13 +86,15 @@ public final class TntGrenadeHandler {
 			return InteractionResult.PASS;
 		}
 
+		TntGrenadeConfig config = TntGrenadeConfigManager.get();
+
 		if (!level.isClientSide()) {
 			Vec3 lookAngle = player.getLookAngle();
 			Vec3 spawnPos = TntGrenadeMath.calculateSpawnPosition(player.getEyePosition(), lookAngle);
-			Vec3 throwVelocity = TntGrenadeMath.calculateThrowVelocity(lookAngle, player.getDeltaMovement());
+			Vec3 throwVelocity = TntGrenadeMath.calculateThrowVelocity(lookAngle, player.getDeltaMovement(), config);
 
 			PrimedTnt grenade = new PrimedTnt(level, spawnPos.x, spawnPos.y, spawnPos.z, player);
-			grenade.setFuse(TntGrenadeMath.DEFAULT_FUSE_TICKS);
+			grenade.setFuse(config.fuseTicks);
 			grenade.setDeltaMovement(throwVelocity);
 			level.addFreshEntity(grenade);
 
@@ -85,11 +120,23 @@ public final class TntGrenadeHandler {
 				1.0F
 			);
 
-			if (!player.isCreative()) {
+			if (config.consumeInSurvival && !player.isCreative()) {
 				stack.consume(1, player);
 			}
-			player.getCooldowns().addCooldown(stack, TntGrenadeMath.COOLDOWN_TICKS);
+			if (config.cooldownTicks > 0) {
+				player.getCooldowns().addCooldown(stack, config.cooldownTicks);
+			}
 			player.awardStat(Stats.ITEM_USED.get(Items.TNT));
+
+			TntGrenadeMod.LOGGER.debug(
+				"Player {} threw TNT grenade via {} (fuse={}t, cooldown={}t, speed={}, remaining={})",
+				player.getName().getString(),
+				trigger,
+				config.fuseTicks,
+				config.cooldownTicks,
+				config.throwSpeed,
+				stack.getCount()
+			);
 		}
 
 		return InteractionResult.SUCCESS;

@@ -1,5 +1,6 @@
 package com.sexto.tntgrenade;
 
+import com.sexto.tntgrenade.config.TntGrenadeConfig;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -26,16 +27,23 @@ public final class TntGrenadeMath {
 	}
 
 	/**
-	 * Computes the initial velocity vector of a thrown TNT grenade.
+	 * Computes the initial velocity vector using default physics constants.
 	 */
 	public static Vec3 calculateThrowVelocity(Vec3 lookAngle, Vec3 playerVelocity) {
+		return calculateThrowVelocity(lookAngle, playerVelocity, TntGrenadeConfig.defaults());
+	}
+
+	/**
+	 * Computes the initial velocity vector of a thrown TNT grenade using live config values.
+	 */
+	public static Vec3 calculateThrowVelocity(Vec3 lookAngle, Vec3 playerVelocity, TntGrenadeConfig config) {
 		double length = lookAngle.length();
 		Vec3 direction = length > 1.0e-6 ? lookAngle.scale(1.0 / length) : new Vec3(0.0, 0.0, 1.0);
 
 		return direction
-			.scale(THROW_SPEED)
-			.add(0.0, UPWARD_ARC_BOOST, 0.0)
-			.add(playerVelocity.scale(PLAYER_MOMENTUM_FACTOR));
+			.scale(config.throwSpeed)
+			.add(0.0, config.upwardArcBoost, 0.0)
+			.add(playerVelocity.scale(config.playerMomentumFactor));
 	}
 
 	/**
