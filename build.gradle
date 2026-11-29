@@ -5,6 +5,10 @@ plugins {
 
 repositories {
 	// Loom automatically adds Maven Central and Fabric Maven
+	maven {
+		name = 'TerraformersMC'
+		url = 'https://maven.terraformersmc.com/'
+	}
 }
 
 loom {
@@ -32,6 +36,9 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Optional Mod Menu API (compile-only so Mod Menu is NOT required at runtime)
+	clientCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 
 	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
@@ -71,10 +78,21 @@ jar {
 }
 
 // Convenience task to deploy the built mod jar directly into Prism Launcher's Fabric 26.3 instance
+// Removes any older tnt_grenade-*.jar first so Fabric never sees duplicate mod versions.
 tasks.register('deployToPrism', Copy) {
 	group = 'minecraft'
 	description = 'Copies the built mod jar into Prism Launcher Fabric 26.3 mods directory.'
 	dependsOn tasks.named('jar')
+	def prismModsDir = file('/Users/sexto/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods')
+	doFirst {
+		if (prismModsDir.exists()) {
+			prismModsDir.listFiles()?.each { f ->
+				if (f.name.startsWith('tnt_grenade-') && f.name.endsWith('.jar')) {
+					f.delete()
+				}
+			}
+		}
+	}
 	from(tasks.named('jar').flatMap { it.archiveFile })
-	into('/Users/sexto/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods')
+	into(prismModsDir)
 }

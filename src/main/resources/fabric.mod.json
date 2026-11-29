@@ -3,7 +3,7 @@
 	"id": "tnt_grenade",
 	"version": "${version}",
 	"name": "TNT Grenade",
-	"description": "Throw vanilla TNT like a grenade when right-clicking into the air or sneaking.",
+	"description": "Throw vanilla TNT like a grenade via right-click in air, sneak right-click, or the R keybind, with live in-game settings (K or Mod Menu).",
 	"authors": [
 		"sexto"
 	],
@@ -15,6 +15,9 @@
 		],
 		"client": [
 			"com.sexto.tntgrenade.client.TntGrenadeClient"
+		],
+		"modmenu": [
+			"com.sexto.tntgrenade.client.TntGrenadeModMenuIntegration"
 		]
 	},
 	"depends": {
@@ -22,5 +25,8 @@
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }
