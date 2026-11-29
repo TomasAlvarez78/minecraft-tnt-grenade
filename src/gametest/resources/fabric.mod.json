@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "tnt_grenade_test",
+	"version": "0.1.0",
+	"name": "TNT Grenade Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.sexto.tntgrenade.TntGrenadeGameTest"
+		],
+		"fabric-client-gametest": [
+			"com.sexto.tntgrenade.TntGrenadeClientGameTest"
+		]
+	},
+	"depends": {
+		"tnt_grenade": "*",
+		"fabric-api": "*"
+	}
+}
