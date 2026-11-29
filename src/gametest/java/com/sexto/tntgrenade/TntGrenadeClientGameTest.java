@@ -1,5 +1,7 @@
 package com.sexto.tntgrenade;
 
+import com.sexto.tntgrenade.client.TntGrenadeClient;
+import com.sexto.tntgrenade.client.TntGrenadeConfigScreen;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -15,24 +17,22 @@ public class TntGrenadeClientGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			singleplayer.getConnection().waitForChunksRender();
 
-			// Give player TNT and switch to Survival so consumption & throw are both exercised
+			// Give player TNT in Survival mode
 			singleplayer.getServer().runCommand("gamemode survival @p");
 			singleplayer.getServer().runCommand("clear @p");
 			singleplayer.getServer().runCommand("give @p minecraft:tnt 16");
 			singleplayer.getServer().runCommand("time set day");
 			context.waitTicks(5);
 
-			// Aim up into open sky so TNT is not placeable, then right-click to throw
+			// 1. Test the 'R' throw keybind over C2S networking
 			context.getInput().lookAt(-20.0F, 0.0F);
 			context.waitTicks(2);
-			context.getInput().pressKey(options -> options.keyUse);
+			context.getInput().pressKey(TntGrenadeClient.getThrowTntKey());
 
-			// Sync packets and let the thrown TNT fly forward into clear camera view
 			singleplayer.getConnection().waitForServerboundPackets();
 			singleplayer.getConnection().waitForClientboundEntityUpdates(EntityTypes.TNT);
 			context.waitTicks(4);
 
-			// Assert PrimedTnt actually spawned in the server world
 			int tntCount = singleplayer.getServer().computeOnServer(server -> {
 				var player = server.getPlayerList().getPlayers().getFirst();
 				AABB searchBox = player.getBoundingBox().inflate(32.0);
@@ -41,11 +41,20 @@ public class TntGrenadeClientGameTest implements FabricClientGameTest {
 			});
 
 			if (tntCount < 1) {
-				throw new AssertionError("Expected at least 1 airborne PrimedTnt entity in client GameTest, found " + tntCount);
+				throw new AssertionError("Expected at least 1 airborne PrimedTnt from R keybind in client GameTest, found " + tntCount);
 			}
 
-			// Capture a screenshot of the airborne TNT grenade for visual inspection
-			context.takeScreenshot("tnt-grenade-airborne");
+			context.takeScreenshot("tnt-grenade-r-keybind");
+
+			// 2. Test the 'K' keybind opens TntGrenadeConfigScreen and capture UI screenshot
+			context.getInput().pressKey(TntGrenadeClient.getOpenConfigKey());
+			context.waitForScreen(TntGrenadeConfigScreen.class);
+			context.waitTicks(2);
+			context.takeScreenshot("tnt-grenade-config-screen");
+
+			// Close the config screen cleanly
+			context.runOnClient(client -> client.gui.setScreen(null));
+			context.waitTicks(1);
 		}
 	}
 }
