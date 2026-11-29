@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "tnt_grenade",
+	"version": "${version}",
+	"name": "TNT Grenade",
+	"description": "Throw vanilla TNT like a grenade when right-clicking into the air or sneaking.",
+	"authors": [
+		"sexto"
+	],
+	"license": "CC0-1.0",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.sexto.tntgrenade.TntGrenadeMod"
+		],
+		"client": [
+			"com.sexto.tntgrenade.client.TntGrenadeClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
