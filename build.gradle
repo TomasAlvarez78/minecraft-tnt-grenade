@@ -77,13 +77,17 @@ jar {
 	}
 }
 
-// Convenience task to deploy the built mod jar directly into Prism Launcher's Fabric 26.3 instance
+// Convenience task to deploy the built mod jar directly into a Prism Launcher Fabric 26.3 mods directory.
+// Override via -PprismModsDir=/path/to/mods or PRISM_MODS_DIR environment variable.
 // Removes any older tnt_grenade-*.jar first so Fabric never sees duplicate mod versions.
 tasks.register('deployToPrism', Copy) {
 	group = 'minecraft'
-	description = 'Copies the built mod jar into Prism Launcher Fabric 26.3 mods directory.'
+	description = 'Copies the built mod jar into a Prism Launcher Fabric 26.3 mods directory.'
 	dependsOn tasks.named('jar')
-	def prismModsDir = file('/Users/sexto/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods')
+	def configuredPath = (findProperty('prismModsDir') ?: System.getenv('PRISM_MODS_DIR'))?.toString()
+	def prismModsDir = configuredPath
+		? file(configuredPath)
+		: file("${System.getProperty('user.home')}/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods")
 	doFirst {
 		if (prismModsDir.exists()) {
 			prismModsDir.listFiles()?.each { f ->
