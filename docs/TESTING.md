@@ -27,6 +27,9 @@ Boots a test Minecraft 26.3 client, runs `FabricClientGameTest` scenarios, and s
 Deploy the built `.jar` directly into your `Fabric 26.3` Prism Launcher instance:
 ```zsh
 ./gradlew deployToPrism
+
+# Or point to a custom Prism Launcher mods directory:
+./gradlew deployToPrism -PprismModsDir="/path/to/PrismLauncher/instances/Fabric 26.3/minecraft/mods"
 ```
-Target directory:
-`/Users/sexto/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods/`
+Default macOS target directory:
+`~/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods/`

@@ -9,13 +9,13 @@
 | Component | Current Status | Requirement for MC 26.3 Dev | Action Needed |
 | :--- | :--- | :--- | :--- |
 | **OS** | macOS (Apple Silicon, Homebrew at `/opt/homebrew/bin/brew`) | Supported | None |
-| **Java (`java` / `javac`)** | OpenJDK **17.0.11** via **SDKMAN** (`/Users/sexto/.sdkman/...`) | **JDK 25** (class file 69.0) | Install JDK 25 via SDKMAN (`sdk install java 25-tem`) or Homebrew (`brew install --cask temurin@25`) |
+| **Java (`java` / `javac`)** | OpenJDK **17.0.11** via **SDKMAN** (`~/.sdkman/...`) | **JDK 25** (class file 69.0) | Install JDK 25 via SDKMAN (`sdk install java 25-tem`) or Homebrew (`brew install --cask temurin@25`) |
 | **Gradle** | Not globally installed | **Gradle 9.6.0+** (via Gradle Wrapper) | Use project-local `./gradlew` (no global install needed) |
-| **Project Directory** | `/Users/sexto/dev/minecraft-mod-test` | Git repo + Fabric Gradle project | Scaffold project here |
-| **Minecraft Launcher** | **Prism Launcher** (Microsoft account) | Playtesting exported `.jar` | Instance ready at `/Users/sexto/Library/Application Support/PrismLauncher/instances/Fabric 26.3` |
+| **Project Directory** | `<project-root>` (`minecraft-mod-test`) | Git repo + Fabric Gradle project | Scaffold project here |
+| **Minecraft Launcher** | **Prism Launcher** (Microsoft account) | Playtesting exported `.jar` | Instance ready at `~/Library/Application Support/PrismLauncher/instances/Fabric 26.3` |
 
 > **Prism Launcher Playtesting:**
-> Built mod `.jar` files from `build/libs/` can be deployed directly into your Prism Launcher instance at `/Users/sexto/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods/` for live playtesting with your Microsoft account.
+> Built mod `.jar` files from `build/libs/` can be deployed directly into your Prism Launcher instance at `~/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods/` for live playtesting with your Microsoft account.
 
 ---
 
@@ -58,8 +58,8 @@ flowchart LR
    - I can inspect the saved PNG screenshots directly to verify textures, 3D models, lighting, and UI alignment.
 5. **Layer 5 — Interactive Playtesting (Dev Client & Prism Launcher):**
    - Quick dev iteration: `./gradlew runClient`
-   - Real launcher test: `./gradlew build` produces `build/libs/<modid>-<version>.jar`, which can be copied (manually or via a convenience Gradle task) into:
-     `/Users/sexto/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods/`
+   - Real launcher test: `./gradlew build` produces `build/libs/<modid>-<version>.jar`, which can be copied (manually or via `./gradlew deployToPrism`) into:
+     `~/Library/Application Support/PrismLauncher/instances/Fabric 26.3/minecraft/mods/`
 
 ---
 
@@ -114,7 +114,7 @@ minecraft-mod-test/
 
 ### Phase 0: Environment & Project Scaffold
 1. Install **JDK 25** via SDKMAN (keeping Java 17 installed alongside it) and verify `java -version`.
-2. Initialize Git repo in `/Users/sexto/dev/minecraft-mod-test`.
+2. Initialize Git repo in `<project-root>`.
 3. Create Gradle `9.6.0` wrapper + `build.gradle` targeting **Minecraft 26.3** + **Fabric** (`fabric-loom 1.17`, split `main`/`client` sources, `datagen`, `gametest`).
 4. Add a convenience Gradle task or script to copy the built `.jar` to your Prism Launcher `Fabric 26.3/minecraft/mods/` folder (optional/explicitly invoked).
 5. Create the remaining `docs/` files (`README.md`, `DESIGN.md`, `ARCHITECTURE.md`, `TESTING.md`) and project agent rules.
@@ -141,5 +141,5 @@ minecraft-mod-test/
 
 ## 7. Next Steps / Quick Confirmations
 
-1. **JDK 25 Setup:** Confirm you'd like to install **JDK 25** via SDKMAN (leaving your current Java 17 intact) and kick off **Phase 0** in `/Users/sexto/dev/minecraft-mod-test`.
+1. **JDK 25 Setup:** Confirm you'd like to install **JDK 25** via SDKMAN (leaving your current Java 17 intact) and kick off **Phase 0** in `<project-root>`.
 2. **Mod Concept:** Start with the Phase 0 + Phase 1 proof-of-concept template first, or jump straight into a specific mod idea you already have?
