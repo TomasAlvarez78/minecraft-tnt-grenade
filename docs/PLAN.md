@@ -11,7 +11,7 @@
 | **OS** | macOS (Apple Silicon, Homebrew at `/opt/homebrew/bin/brew`) | Supported | None |
 | **Java (`java` / `javac`)** | OpenJDK **17.0.11** via **SDKMAN** (`~/.sdkman/...`) | **JDK 25** (class file 69.0) | Install JDK 25 via SDKMAN (`sdk install java 25-tem`) or Homebrew (`brew install --cask temurin@25`) |
 | **Gradle** | Not globally installed | **Gradle 9.6.0+** (via Gradle Wrapper) | Use project-local `./gradlew` (no global install needed) |
-| **Project Directory** | `<project-root>` (`minecraft-mod-test`) | Git repo + Fabric Gradle project | Scaffold project here |
+| **Project Directory** | `<project-root>` (`minecraft-tnt-grenade`) | Git repo + Fabric Gradle project | Scaffold project here |
 | **Minecraft Launcher** | **Prism Launcher** (Microsoft account) | Playtesting exported `.jar` | Instance ready at `~/Library/Application Support/PrismLauncher/instances/Fabric 26.3` |
 
 > **Prism Launcher Playtesting:**
@@ -91,7 +91,7 @@ We can also add a project-local rule file (e.g., `.agents/rules/minecraft-26-3.m
 ## 5. Project & Documentation Layout
 
 ```text
-minecraft-mod-test/
+minecraft-tnt-grenade/
 ├── README.md                  # Quickstart: prerequisites, build, runClient, Prism Launcher deploy
 ├── docs/
 │   ├── PLAN.md                # This master research & roadmap document
